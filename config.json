@@ -1,0 +1,131 @@
+{
+  "metadata": {
+    "environment": "sandbox",
+    "provider": "360dialog",
+    "description": "Canal de testes completo com mensagens, mídia, interatividade e monitoramento"
+  },
+  "credentials": {
+    "apiKey": "1mZorN_sandbox",
+    "apiSecret": "<SEU_API_SECRET>",
+    "baseUrl": "https://waba-sandbox.360dialog.io"
+  },
+  "channel": {
+    "number": "+491525375834",
+    "channelId": "<SEU_CHANNEL_ID>",
+    "policies": {
+      "typingIndicators": false,
+      "readReceipts": false,
+      "retryPolicy": 0,
+      "groupReplyPolicy": "MENTION_OR_PREFIX"
+    }
+  },
+  "activation": {
+    "optInMessage": "join",
+    "optInConfirmationExpected": true
+  },
+  "webhook": {
+    "url": "https://<SEU_NGROK>.app/webhook",
+    "endpoints": {
+      "message": "POST /webhook",
+      "health": "GET /healthz",
+      "metrics": "GET /metrics"
+    },
+    "timeoutMs": 5000,
+    "retryOn5xx": true,
+    "logPayload": true,
+    "validatePayload": {
+      "requiredFields": ["from", "to", "timestamp", "type", "messageId"]
+    }
+  },
+  "tests": [
+    {
+      "scenario": "Texto Simples",
+      "messages": [
+        { "type": "text", "content": "Olá, tudo bem?" },
+        { "type": "text", "content": "/help" }
+      ]
+    },
+    {
+      "scenario": "Mídia",
+      "messages": [
+        { "type": "image", "url": "https://example.com/photo.jpg", "caption": "Confira esta foto" },
+        { "type": "audio", "url": "https://example.com/audio.mp3" },
+        { "type": "video", "url": "https://example.com/video.mp4" },
+        { "type": "document", "url": "https://example.com/manual.pdf", "filename": "manual.pdf" }
+      ]
+    },
+    {
+      "scenario": "Template",
+      "messages": [
+        {
+          "type": "template",
+          "name": "order_update",
+          "variables": ["Fabio", "Pedido #123", "Em trânsito"]
+        }
+      ]
+    },
+    {
+      "scenario": "Interativo",
+      "messages": [
+        {
+          "type": "interactive",
+          "subtype": "quick_reply",
+          "content": "Escolha uma opção:",
+          "options": ["Sim", "Não"]
+        },
+        {
+          "type": "interactive",
+          "subtype": "list",
+          "content": "Selecione um serviço:",
+          "options": ["Seguro Auto", "Seguro Vida", "Seguro Residencial"]
+        }
+      ]
+    },
+    {
+      "scenario": "Localização",
+      "messages": [
+        { "type": "location", "latitude": -23.5505, "longitude": -46.6333 }
+      ]
+    },
+    {
+      "scenario": "Chars e Emojis",
+      "messages": [
+        { "type": "text", "content": "Teste de emojis 😃🎉" },
+        { "type": "text", "content": "Caracteres especiais: <>&\"/\%" }
+      ]
+    },
+    {
+      "scenario": "Load Test",
+      "messages": [
+        { "type": "batch", "count": 50, "content": "Teste de carga #{i}" }
+      ]
+    }
+  ],
+  "flows": {
+    "welcome": {
+      "trigger": "first_message",
+      "response": "Bem-vindo ao Trae.ai! Como posso ajudar você hoje?"
+    },
+    "fallback": {
+      "trigger": "unknown",
+      "response": "Desculpe, não entendi. Pode reformular sua pergunta?"
+    },
+    "idleReminder": {
+      "trigger": "no_activity_60s",
+      "response": "Você ainda está aí? Em que posso ajudar?"
+    }
+  },
+  "monitoring": {
+    "logLevel": "debug",
+    "storeLogs": true,
+    "alertOnError": true,
+    "reportFormat": "json",
+    "reportFields": ["timestamp", "scenario", "messageId", "statusCode", "responseTimeMs"]
+  },
+  "scripts": {
+    "install": "npm install",
+    "startWebhook": "node webhook_server.js",
+    "runTests": "node complete_test_suite.js",
+    "healthCheck": "curl -f http://localhost:3000/healthz"
+  }
+}

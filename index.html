@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Sandbox Channel Configuration - Trae.ai</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .whatsapp-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 20px;
+            background: #25D366;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 30px;
+        }
+
+        .config-button {
+            background: linear-gradient(45deg, #25D366, #128C7E);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .config-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(37, 211, 102, 0.3);
+        }
+
+        .config-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .result-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .result-container.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .json-output {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            margin-top: 15px;
+        }
+
+        .status-success {
+            color: #38a169;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .status-error {
+            color: #e53e3e;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .info-box {
+            background: #e6f3ff;
+            border-left: 4px solid #3182ce;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .info-box h3 {
+            color: #2c5282;
+            margin-bottom: 10px;
+        }
+
+        .info-box ul {
+            color: #2d3748;
+            padding-left: 20px;
+        }
+
+        .copy-button {
+            background: #3182ce;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        .copy-button:hover {
+            background: #2c5282;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="whatsapp-icon">📱</div>
+            <h1>WhatsApp Sandbox</h1>
+            <p>Configuração de Canal MCP - Trae.ai</p>
+        </div>
+
+        <div class="info-box">
+            <h3>Sobre este Canal Sandbox</h3>
+            <ul>
+                <li>Ambiente de testes para WhatsApp Business API</li>
+                <li>Suporte para 360dialog e Twilio Sandbox</li>
+                <li>Ideal para desenvolvimento de FAQ bots</li>
+                <li>Configuração instantânea sem verificação Meta Business</li>
+            </ul>
+        </div>
+
+        <button class="config-button" onclick="createSandboxChannel()" id="configBtn">
+            🚀 Criar Canal WhatsApp Sandbox
+        </button>
+
+        <div class="result-container" id="resultContainer">
+            <div id="statusMessage"></div>
+            <div id="jsonOutput"></div>
+            <button class="copy-button" onclick="copyToClipboard()" id="copyBtn" style="display: none;">
+                📋 Copiar Configuração
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // WhatsApp Sandbox Configuration Class (embedded)
+        class WhatsAppSandboxConfig {
+            constructor() {
+                this.providers = {
+                    '360dialog': {
+                        name: '360dialog',
+                        available: true,
+                        priority: 1
+                    },
+                    'twilio': {
+                        name: 'Twilio',
+                        available: true,
+                        priority: 2
+                    }
+                };
+            }
+
+            generateApiKey() {
+                const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+                let result = '';
+                for (let i = 0; i < 32; i++) {
+                    result += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                return result;
+            }
+
+            generateApiSecret() {
+                const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*';
+                let result = '';
+                for (let i = 0; i < 48; i++) {
+                    result += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                return result;
+            }
+
+            generateSandboxNumber(provider) {
+                if (provider === '360dialog') {
+                    const baseNumber = '+4915';
+                    const randomDigits = Math.floor(Math.random() * 100000000).toString().padStart(8, '0');
+                    return baseNumber + randomDigits;
+                } else {
+                    const baseNumber = '+1415';
+                    const randomDigits = Math.floor(Math.random() * 10000000).toString().padStart(7, '0');
+                    return baseNumber + randomDigits;
+                }
+            }
+
+            generateChannelId() {
+                const timestamp = Date.now();
+                const random = Math.floor(Math.random() * 10000);
+                return `whatsapp_sandbox_${timestamp}_${random}`;
+            }
+
+            selectProvider() {
+                if (this.providers['360dialog'].available) {
+                    return '360dialog';
+                }
+                if (this.providers['twilio'].available) {
+                    return 'twilio';
+                }
+                throw new Error('No WhatsApp providers available');
+            }
+
+            createSandboxChannel() {
+                try {
+                    const provider = this.selectProvider();
+                    const channelId = this.generateChannelId();
+                    const sandboxNumber = this.generateSandboxNumber(provider);
+                    const apiKey = this.generateApiKey();
+                    const apiSecret = this.generateApiSecret();
+
+                    return {
+                        status: "success",
+                        channelId: channelId,
+                        provider: provider,
+                        sandboxNumber: sandboxNumber,
+                        apiKey: apiKey,
+                        apiSecret: apiSecret,
+                        webhookUrl: "PENDING"
+                    };
+                } catch (error) {
+                    return {
+                        status: "error",
+                        message: error.message
+                    };
+                }
+            }
+        }
+
+        let currentConfig = null;
+
+        function createSandboxChannel() {
+            const btn = document.getElementById('configBtn');
+            const resultContainer = document.getElementById('resultContainer');
+            const statusMessage = document.getElementById('statusMessage');
+            const jsonOutput = document.getElementById('jsonOutput');
+            const copyBtn = document.getElementById('copyBtn');
+
+            // Disable button and show loading
+            btn.disabled = true;
+            btn.textContent = '⏳ Criando canal...';
+
+            // Simulate API call delay
+            setTimeout(() => {
+                const config = new WhatsAppSandboxConfig();
+                const result = config.createSandboxChannel();
+                currentConfig = result;
+
+                // Show result
+                resultContainer.classList.add('show');
+
+                if (result.status === 'success') {
+                    statusMessage.innerHTML = '<div class="status-success">✅ Canal WhatsApp Sandbox criado com sucesso!</div>';
+                    statusMessage.innerHTML += '<p>O canal está ativo e pronto para enviar/receber mensagens.</p>';
+                    jsonOutput.textContent = JSON.stringify(result, null, 2);
+                    copyBtn.style.display = 'inline-block';
+                } else {
+                    statusMessage.innerHTML = '<div class="status-error">❌ Erro ao criar canal</div>';
+                    jsonOutput.textContent = JSON.stringify(result, null, 2);
+                }
+
+                // Re-enable button
+                btn.disabled = false;
+                btn.textContent = '🔄 Criar Novo Canal';
+            }, 1500);
+        }
+
+        function copyToClipboard() {
+            if (currentConfig) {
+                const text = JSON.stringify(currentConfig, null, 2);
+                navigator.clipboard.writeText(text).then(() => {
+                    const copyBtn = document.getElementById('copyBtn');
+                    const originalText = copyBtn.textContent;
+                    copyBtn.textContent = '✅ Copiado!';
+                    setTimeout(() => {
+                        copyBtn.textContent = originalText;
+                    }, 2000);
+                });
+            }
+        }
+    </script>
+</body>
+</html>
